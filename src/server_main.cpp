@@ -1,6 +1,6 @@
 // sd_map_server: serves map queries over gRPC from a directory of tiles.
 //
-//   sd_map_server --tiles data/tiles [--port 50051] [--cache-tiles 64] [--preload]
+//   sd_map_server --tiles data/tiles [--port 50051] [--cache-tiles 128] [--preload]
 //                 [--health-interval-s 10] [--max-data-age-h 720] [--max-load-ms 20]
 
 #include <grpcpp/grpcpp.h>
@@ -26,7 +26,7 @@ void usage() {
 int main(int argc, char** argv) {
   std::string tiles_dir;
   int port = 50051;
-  size_t cache_tiles = 64;
+  size_t cache_tiles = 128;
   bool preload = false;
   sdmap::HealthConfig health_cfg;
   for (int i = 1; i < argc; ++i) {
