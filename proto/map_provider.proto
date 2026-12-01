@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package sdmap.v1;
+
+// SD map provider for in-car consumers (localization, planning, HMI).
+service MapProvider {
+  // Closest drivable road to a position.
+  rpc NearestRoad(NearestRoadRequest) returns (NearestRoadResponse);
+  // HMM map matching of a GPS trace to road edges.
+  rpc MatchTrace(MatchTraceRequest) returns (MatchTraceResponse);
+  // Streams the route-ahead horizon for each position in the request.
+  rpc Horizon(HorizonRequest) returns (stream HorizonUpdate);
+}
+
+message LatLon {
+  double lat = 1;
+  double lon = 2;
+}
+
+message GpsPoint {
+  double lat = 1;
+  double lon = 2;
+  int64 timestamp_ms = 3;
+}
+
+enum RoadClass {
+  MOTORWAY = 0;
+  TRUNK = 1;
+  PRIMARY = 2;
+  SECONDARY = 3;
+  TERTIARY = 4;
+  UNCLASSIFIED = 5;
+  RESIDENTIAL = 6;
+  LIVING_STREET = 7;
+  SERVICE = 8;
+  OTHER = 9;
+}
+
+// A directed road edge between two consecutive OSM way nodes.
+message Edge {
+  int64 way_id = 1;
+  int64 from_node = 2;
+  int64 to_node = 3;
+  LatLon from = 4;
+  LatLon to = 5;
+  float length_m = 6;
+  uint32 speed_limit_kph = 7;
+  RoadClass road_class = 8;
+}
+
+// A position on an edge.
+message RoadPosition {
+  bool found = 1;
+  Edge edge = 2;
+  LatLon snapped = 3;     // closest point on the edge
+  double distance_m = 4;  // from the input point to the snapped point
+  double offset_m = 5;    // from the edge start to the snapped point
+}
+
+message NearestRoadRequest {
+  LatLon position = 1;
+  double max_radius_m = 2;  // default 200
+}
+
+message NearestRoadResponse {
+  RoadPosition road = 1;
+}
+
+message MatchTraceRequest {
+  repeated GpsPoint points = 1;
+  double gps_sigma_m = 2;       // default 10
+  double search_radius_m = 3;   // default 50
+}
+
+message MatchTraceResponse {
+  repeated RoadPosition points = 1;  // one per input point
+  uint32 matched_count = 2;
+}
+
+message HorizonRequest {
+  repeated GpsPoint positions = 1;
+  double horizon_m = 2;  // default 1000
+}
+
+message HorizonEdge {
+  Edge edge = 1;
+  double start_m = 2;  // distance from the vehicle to the edge start (negative = behind)
+  double end_m = 3;
+}
+
+message HorizonUpdate {
+  uint32 position_index = 1;
+  RoadPosition position = 2;  // matched vehicle position
+  repeated HorizonEdge edges = 3;
+  double horizon_length_m = 4;
+}
