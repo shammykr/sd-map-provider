@@ -32,6 +32,8 @@ bool Manifest::load(const std::string& dir, Manifest* out, std::string* err) {
     else if (k == "nodes") out->nodes = std::stoull(v);
     else if (k == "edges") out->edges = std::stoull(v);
     else if (k == "ways") out->ways = std::stoull(v);
+    else if (k == "bbox")
+      std::sscanf(v.c_str(), "%lf,%lf,%lf,%lf", &out->min_lat, &out->min_lon, &out->max_lat, &out->max_lon);
   }
   return true;
 }

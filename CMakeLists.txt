@@ -71,3 +71,7 @@ target_link_libraries(sd_map_server PRIVATE sdmap_core sdmap_proto)
 
 add_executable(sd_map_client src/client_demo.cpp)
 target_link_libraries(sd_map_client PRIVATE sdmap_proto)
+
+# ---- Benchmark ---------------------------------------------------------------
+add_executable(nearest_road_bench bench/nearest_road_bench.cpp)
+target_link_libraries(nearest_road_bench PRIVATE sdmap_core)

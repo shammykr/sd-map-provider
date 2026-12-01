@@ -33,6 +33,7 @@ struct Manifest {
   double tile_size_deg = 0.05;
   int grid_dim = 64;
   uint64_t tiles = 0, nodes = 0, edges = 0, ways = 0;
+  double min_lat = 0, min_lon = 0, max_lat = 0, max_lon = 0;  // road data bounds
 
   static bool load(const std::string& dir, Manifest* out, std::string* err);
 };
