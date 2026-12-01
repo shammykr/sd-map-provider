@@ -1,0 +1,7 @@
+build/
+.venv/
+data/
+tools/gen/
+__pycache__/
+*.pyc
+.DS_Store

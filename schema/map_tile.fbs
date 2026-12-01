@@ -1,0 +1,74 @@
+// Tile format for the SD map provider.
+//
+// The world is cut into a fixed grid of square tiles (tile_size_deg on a side,
+// origin at lat -90 / lon -180). Each tile is one FlatBuffers file named
+// tile_<tile_id>.bin, where tile_id = row * cols + col.
+//
+// Edges are directed road segments between two consecutive OSM way nodes.
+// An edge is "owned" by the tile that contains its from-node; owned edges are
+// stored grouped by from-node so nodes[i].first_edge / edge_count form a CSR
+// adjacency list. Edges that start in a neighbouring tile but pass through
+// this tile are appended after the owned edges as "ghost" copies so the
+// per-tile spatial index can see them.
+
+namespace sdmap.fb;
+
+file_identifier "SDMT";
+file_extension "bin";
+
+enum RoadClass : ubyte {
+  Motorway = 0,
+  Trunk,
+  Primary,
+  Secondary,
+  Tertiary,
+  Unclassified,
+  Residential,
+  LivingStreet,
+  Service,
+  Other
+}
+
+struct Node {
+  id: long;            // OSM node id
+  lat: double;
+  lon: double;
+  first_edge: uint;    // index into Tile.edges
+  edge_count: uint;    // number of outgoing edges
+}
+
+struct Edge {
+  way_id: long;
+  from_node: long;
+  to_node: long;
+  from_lat: double;
+  from_lon: double;
+  to_lat: double;
+  to_lon: double;
+  length_m: float;
+  speed_kph: ubyte;    // posted or class-default speed limit
+  road_class: RoadClass;
+}
+
+table Tile {
+  version: ushort = 1;
+  tile_id: uint;
+  row: uint;
+  col: uint;
+  tile_size_deg: double;
+  min_lat: double;
+  min_lon: double;
+  created_unix: ulong;       // when the tile set was built
+
+  nodes: [Node];             // sorted by id
+  edges: [Edge];             // owned edges first, then ghost edges
+  owned_edge_count: uint;
+
+  // Uniform grid spatial index: grid_dim x grid_dim cells over the tile.
+  // Edges of cell c are cell_edges[cell_offsets[c] .. cell_offsets[c+1]).
+  grid_dim: ushort;
+  cell_offsets: [uint];
+  cell_edges: [uint];
+}
+
+root_type Tile;
