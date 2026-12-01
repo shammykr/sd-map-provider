@@ -3,7 +3,8 @@
 //   sd_map_client [--server localhost:50051] [--trace tools/sample_trace.csv]
 //
 // Calls NearestRoad for the first trace point, MatchTrace for the whole trace
-// and then consumes the Horizon stream for the trace positions.
+// then consumes the Horizon stream for the trace positions and finally asks
+// for the service's Health report.
 
 #include <grpcpp/grpcpp.h>
 
@@ -128,6 +129,22 @@ int main(int argc, char** argv) {
     }
     grpc::Status s = reader->Finish();
     std::printf("Horizon: received %d updates (%s)\n", n, s.ok() ? "ok" : s.error_message().c_str());
+  }
+
+  // Health
+  {
+    grpc::ClientContext ctx;
+    sdmap::v1::HealthResponse h;
+    grpc::Status s = stub->Health(&ctx, sdmap::v1::HealthRequest(), &h);
+    if (!s.ok()) {
+      std::fprintf(stderr, "Health failed: %s\n", s.error_message().c_str());
+      return 1;
+    }
+    std::printf("Health: %s loaded=%d fresh=%d fast=%d tiles=%u/%u load p50=%.2f ms p99=%.2f ms "
+                "data age=%.1f h (%s)\n",
+                std::string(sdmap::v1::HealthResponse::Status_Name(h.status())).c_str(), h.loaded(), h.fresh(), h.fast(),
+                h.tiles_cached(), h.tiles_available(), h.tile_load_p50_ms(), h.tile_load_p99_ms(),
+                h.data_age_s() / 3600.0, h.message().c_str());
   }
   return 0;
 }

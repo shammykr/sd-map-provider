@@ -30,6 +30,7 @@ add_library(sdmap_core
   src/tile.cpp
   src/tile_cache.cpp
   src/map_queries.cpp
+  src/health_monitor.cpp
 )
 add_dependencies(sdmap_core fbs_gen)
 target_include_directories(sdmap_core PUBLIC

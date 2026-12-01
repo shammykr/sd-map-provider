@@ -10,6 +10,8 @@ service MapProvider {
   rpc MatchTrace(MatchTraceRequest) returns (MatchTraceResponse);
   // Streams the route-ahead horizon for each position in the request.
   rpc Horizon(HorizonRequest) returns (stream HorizonUpdate);
+  // Map data health: loaded, fresh and fast.
+  rpc Health(HealthRequest) returns (HealthResponse);
 }
 
 message LatLon {
@@ -93,4 +95,30 @@ message HorizonUpdate {
   RoadPosition position = 2;  // matched vehicle position
   repeated HorizonEdge edges = 3;
   double horizon_length_m = 4;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  enum Status {
+    NOT_LOADED = 0;
+    SERVING = 1;
+    DEGRADED = 2;  // loaded, but stale or slow
+  }
+  Status status = 1;
+  bool loaded = 2;
+  bool fresh = 3;
+  bool fast = 4;
+  uint32 tiles_cached = 5;
+  uint32 tiles_available = 6;
+  double tile_load_p50_ms = 7;
+  double tile_load_p99_ms = 8;
+  double tile_load_max_ms = 9;
+  double last_tile_load_ms = 10;
+  double data_age_s = 11;  // age of the tile set
+  uint64 snapshot_version = 12;
+  uint64 tiles_loaded_total = 13;
+  uint64 tiles_evicted_total = 14;
+  uint64 load_failures_total = 15;
+  string message = 16;
 }

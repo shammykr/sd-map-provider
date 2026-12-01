@@ -95,4 +95,29 @@ grpc::Status MapService::Horizon(grpc::ServerContext* ctx, const v1::HorizonRequ
   return grpc::Status::OK;
 }
 
+grpc::Status MapService::Health(grpc::ServerContext*, const v1::HealthRequest*, v1::HealthResponse* resp) {
+  HealthReport r = health_.check();
+  switch (r.status) {
+    case HealthReport::Status::kServing: resp->set_status(v1::HealthResponse::SERVING); break;
+    case HealthReport::Status::kDegraded: resp->set_status(v1::HealthResponse::DEGRADED); break;
+    default: resp->set_status(v1::HealthResponse::NOT_LOADED);
+  }
+  resp->set_loaded(r.loaded);
+  resp->set_fresh(r.fresh);
+  resp->set_fast(r.fast);
+  resp->set_tiles_cached(static_cast<uint32_t>(r.tiles_cached));
+  resp->set_tiles_available(static_cast<uint32_t>(r.tiles_available));
+  resp->set_tile_load_p50_ms(r.load_p50_ms);
+  resp->set_tile_load_p99_ms(r.load_p99_ms);
+  resp->set_tile_load_max_ms(r.load_max_ms);
+  resp->set_last_tile_load_ms(r.last_load_ms);
+  resp->set_data_age_s(r.data_age_s);
+  resp->set_snapshot_version(r.snapshot_version);
+  resp->set_tiles_loaded_total(r.tiles_loaded);
+  resp->set_tiles_evicted_total(r.tiles_evicted);
+  resp->set_load_failures_total(r.load_failures);
+  resp->set_message(r.message);
+  return grpc::Status::OK;
+}
+
 }  // namespace sdmap
